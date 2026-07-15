@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迷影口袋 CinePocket - 深度影迷文字版</title>
+  <style>
+    /* 🎬 電影院深色奢華風格設定 */
+    :root {
+      --bg-color: #121418;       /* 亮黑色 (電影院極致深黑) */
+      --bg-grid-line: #1C1F26;   /* 暗處對比線條色 */
+      --card-bg: #FFFFFF;        /* 純白高對比電影卡片 */
+      --card-text: #1A2530;      /* 卡片內深色字體 */
+      --sidebar-bg: #1A1D24;     /* 左側小框框深透背景 */
+      
+      --neon-blue: #00E5FF;      /* 科技霓虹藍 (點綴線條) */
+      --neon-gold: #FFD700;      /* 經典電影金 */
+      --link-orange: #FF7A00;    /* 影人標籤橘 (提示可點擊) */
+      --text-light: #E2E8F0;     /* 亮色主題字 */
+      --text-muted: #8A99AD;     /* 暗色副主字 */
+      --fav-color: #FF4757;      /* 收藏愛心紅 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        linear-gradient(rgba(18, 20, 24, 0.8), rgba(18, 20, 24, 0.95)),
+        linear-gradient(90deg, var(--bg-grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 60px 100%;
+      color: var(--text-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      border-bottom: 1px dashed #2A303C;
+      padding-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .main-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    @media (min-width: 850px) {
+      .main-layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    /* 🏆 左側微型排行榜小框框 */
+    .sidebar-ranking {
+      width: 100%;
+      background-color: var(--sidebar-bg);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      border: 1px solid #2C3545;
+      border-left: 4px solid var(--neon-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    @media (min-width: 850px) {
+      .sidebar-ranking {
+        width: 280px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    .sidebar-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--neon-gold);
+      border-bottom: 1px solid #2C3545;
+      padding-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ranking-item {
+      padding: 10px 12px;
+      background-color: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ranking-item:hover {
+      transform: translateX(3px);
+      background-color: rgba(0, 225, 255, 0.08);
+      border-color: var(--neon-blue);
+    }
+
+    .rank-num {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--neon-gold);
+      font-style: italic;
+      margin-right: 8px;
+    }
+
+    .content-area {
+      flex-grow: 1;
+      width: 100%;
+    }
+
+    /* 🔍 搜尋、排序與獨立我的收藏開關區 */
+    .search-sort-container {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex-grow: 1;
+      min-width: 200px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border: 1px solid #2C3545;
+      border-radius: 6px;
+      outline: none;
+      background-color: var(--sidebar-bg);
+      color: #FFFFFF;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+    }
+
+    .sort-select {
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      border: 1px solid #2C3545;
+      border-radius: 6px;
+      outline: none;
+      background-color: var(--sidebar-bg);
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    /* ❤️ 獨立「我的收藏」快速切換開關（微秒質感發光切換） */
+    .fav-toggle-btn {
+      background-color: var(--sidebar-bg);
+      color: var(--text-muted);
+      border: 1px solid #2C3545;
+      padding: 11px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .fav-toggle-btn:hover {
+      border-color: var(--fav-color);
+      color: var(--text-light);
+    }
+
+    /* 啟動收藏篩選時的亮起狀態 */
+    .fav-toggle-btn.active {
+      background-color: rgba(255, 71, 87, 0.1);
+      border-color: var(--fav-color);
+      color: var(--fav-color);
+      box-shadow: 0 0 12px rgba(255, 71, 87, 0.25);
+    }
+
+    /* 控制面板 */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 30px;
+      background-color: var(--sidebar-bg);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #2C3545;
+    }
+
+    .tags-container {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: bold;
+    }
+
+    .tag-btn {
+      background-color: #222733;
+      color: var(--text-light);
+      border: 1px solid #343E52;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .tag-btn:hover, .tag-btn.active {
+      background-color: var(--neon-blue);
+      color: #000000;
+      border-color: var(--neon-blue);
+      font-weight: bold;
+    }
+
+    .random-btn {
+      width: 100%;
+      background-color: transparent;
+      color: var(--neon-gold);
+      border: 1px solid var(--neon-gold);
+      padding: 10px 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: all 0.2s;
+      margin-top: 5px;
+    }
+
+    .random-btn:hover {
+      background-color: var(--neon-gold);
+      color: #000000;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    }
+
+    /* 🎞️ 電影單欄列表 (純文字高對比質感卡片) */
+    .movie-row-card {
+      background-color: var(--card-bg);
+      border-radius: 6px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      border-left: 5px solid #111;
+      border-right: 1px solid #E2E8F0;
+      border-top: 1px solid #E2E8F0;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 15px;
+    }
+
+    .movie-row-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 229, 255, 0.2);
+      border-left-color: var(--neon-blue);
+    }
+
+    .card-main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 600px) {
+      .card-main-content {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+    }
+
+    .card-left-info {
+      flex-grow: 1;
+      padding-right: 40px; 
+    }
+
+    .movie-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .movie-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--card-text);
+    }
+
+    .movie-meta {
+      font-size: 0.85rem;
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    .movie-desc {
+      font-size: 0.92rem;
+      color: #334155;
+      margin-top: 4px;
+      border-top: 1px solid #EDF2F7;
+      padding-top: 6px;
+    }
+
+    .card-right-tags {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-shrink: 0;
+      padding-right: 35px; 
+    }
+
+    @media (min-width: 600px) {
+      .card-right-tags {
+        margin-top: 0;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+    }
+
+    .stars {
+      color: #E28743;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .badge-genre {
+      background-color: #F1F5F9;
+      color: #475569;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid #E2E8F0;
+    }
+
+    /* ❤️ 行內收藏愛心按鈕 */
+    .card-fav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      z-index: 5;
+    }
+    
+    @media (max-width: 599px) {
+      .card-fav-btn {
+        top: 20px;
+        transform: none;
+      }
+    }
+
+    .card-fav-btn:hover {
+      transform: translateY(-50%) scale(1.2);
+    }
+    @media (max-width: 599px) {
+      .card-fav-btn:hover {
+        transform: scale(1.2);
+      }
+    }
+
+    /* 返回首頁按鈕（置於電影清單下方） */
+    .reset-search-btn-container {
+      text-align: center;
+      margin-top: 25px;
+      margin-bottom: 10px;
+    }
+
+    .reset-search-btn {
+      display: none; 
+      background-color: #222733;
+      color: var(--neon-blue);
+      border: 1px solid var(--neon-blue);
+      padding: 12px 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .reset-search-btn:hover {
+      background-color: var(--neon-blue);
+      color: #000000;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+    }
+
+    /* 📦 詳細彈出視窗 */
+    .modal {
+      display: none; 
+      position: fixed; 
+      z-index: 1000; 
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(6, 8, 12, 0.85);
+      backdrop-filter: blur(6px);
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background-color: #1A1D24;
+      color: var(--text-light);
+      margin: 5% auto;
+      width: 90%;
+      max-width: 700px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      border: 1px solid #2C3545;
+      border-top: 6px solid var(--neon-blue);
+      animation: modalFadeIn 0.25s ease;
+      overflow: hidden;
+    }
+
+    @keyframes modalFadeIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-inner-padding {
+      padding: 35px 30px 30px 30px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px; right: 20px;
+      font-size: 28px;
+      cursor: pointer;
+      color: #FFFFFF;
+      z-index: 10;
+      background: rgba(255,255,255,0.1);
+      width: 36px; height: 36px;
+      line-height: 32px;
+      text-align: center;
+      border-radius: 50%;
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .modal-fav-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    .modal-header h2 {
+      font-size: 1.7rem;
+      color: #FFFFFF;
+      margin-bottom: 15px;
+    }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background-color: #121418;
+      padding: 12px 15px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      border: 1px solid #252B37;
+    }
+
+    .modal-meta-item span {
+      font-weight: bold;
+      color: var(--neon-blue);
+    }
+
+    /* 影人標籤按鈕化 */
+    .person-link {
+      display: inline-block;
+      color: var(--link-orange);
+      text-decoration: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: color 0.2s;
+    }
+    .person-link:hover {
+      color: #FFAE5D;
+      text-decoration: underline;
+    }
+
+    .modal-section {
+      margin-bottom: 22px;
+    }
+
+    .modal-section h4 {
+      font-size: 0.95rem;
+      color: var(--neon-gold);
+      margin-bottom: 8px;
+      border-bottom: 1px solid #252B37;
+      padding-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .modal-section p {
+      font-size: 0.95rem;
+      color: #CBD5E1;
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    .utility-box {
+      background: #121418;
+      border-radius: 6px;
+      padding: 15px;
+      margin-top: 15px;
+      border: 1px solid #252B37;
+    }
+
+    .platform-badge {
+      display: inline-block;
+      background-color: #222733;
+      color: var(--neon-blue);
+      border: 1px solid #343E52;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+
+    /* 🎰 抽獎專用動畫 Modal */
+    .draw-modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(6, 8, 12, 0.9);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .draw-box {
+      background-color: #1A1D24;
+      padding: 40px;
+      border-radius: 8px;
+      text-align: center;
+      width: 90%;
+      max-width: 450px;
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+    }
+
+    .draw-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-bottom: 25px;
+    }
+
+    .slot-machine {
+      height: 80px;
+      overflow: hidden;
+      border: 1px solid #343E52;
+      background-color: #121418;
+      border-radius: 4px;
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .slot-strip {
+      position: absolute;
+      width: 100%;
+      top: 0;
+      left: 0;
+      transition: top 0.1s linear;
+    }
+
+    .slot-item {
+      height: 80px;
+      line-height: 80px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 10px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px dashed #2A303C;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎬 迷影口袋 CinePocket</h1>
+    <p>隨身攜帶的影迷清單・今天，你想看哪部電影？</p>
+  </header>
+
+  <div class="main-layout">
+    
+    <aside class="sidebar-ranking">
+      <div>
+        <div class="sidebar-title">🏆 好評排行榜 Top 5</div>
+        <div class="ranking-list" id="rankingGrid"></div>
+      </div>
+      <button class="random-btn" onclick="startLuckyDraw()">隨機抽一部電影</button>
+    </aside>
+
+    <div class="content-area">
+      
+      <div class="search-sort-container">
+        <input type="text" class="search-input" id="searchInput" oninput="handleSearch()" placeholder="搜尋電影名、導演、演員、國家、標籤...">
+        
+        <select class="sort-select" id="sortSelect" onchange="handleSortChange()">
+          <option value="default">預設排序</option>
+          <option value="rating-desc">評分：高 → 低</option>
+          <option value="year-desc">年份：新 → 舊</option>
+          <option value="year-asc">年份：舊 → 新</option>
+        </select>
+
+        <button class="fav-toggle-btn" id="favOnlyBtn" onclick="toggleFavFilter()">
+          <span>🤍</span> 我的收藏
+        </button>
+      </div>
+
+      <div class="controls">
+        <div class="tag-title">按「電影類型」篩選</div>
+        <div class="tags-container" id="genre-tags">
+          <button class="tag-btn active" onclick="filterByGenre('all')">所有類型</button>
+          <button class="tag-btn" onclick="filterByGenre('科幻')">科幻</button>
+          <button class="tag-btn" onclick="filterByGenre('懸疑')">懸疑</button>
+          <button class="tag-btn" onclick="filterByGenre('動作')">動作</button>
+          <button class="tag-btn" onclick="filterByGenre('劇情')">劇情</button>
+          <button class="tag-btn" onclick="filterByGenre('動畫')">動畫</button>
+          <button class="tag-btn" onclick="filterByGenre('浪漫')">浪漫</button>
+          <button class="tag-btn" onclick="filterByGenre('驚悚')">驚悚</button>
+        </div>
+      </div>
+
+      <main class="movie-list-container" id="movieGrid"></main>
+
+      <div class="reset-search-btn-container">
+        <button class="reset-search-btn" id="resetSearchBtn" onclick="resetToHome()">返回首頁</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="drawModal" class="draw-modal">
+    <div class="draw-box">
+      <div class="draw-title">🎬 正在為你翻找適合的電影...</div>
+      <div class="slot-machine">
+        <div class="slot-strip" id="slotStrip"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 迷影口袋 CinePocket. Made with 🤍</p>
+  </footer>
+
+  <script>
+    // 23部電影資料庫
+    const movies = [
+      { id: 1, title: "海街日記", year: "2015", genre: "劇情", rating: 4.5, director: "是枝裕和", country: "日本", duration: "127分鐘", cast: ["綾瀨遙", "長澤雅美", "夏帆", "廣瀨鈴"], crew: ["攝影：瀧本幹起", "音樂：菅野洋子"], platforms: ["Netflix", "Google Play"], desc: "藍天、蟬鳴與梅子酒，鎌倉四季裡流轉的姊妹溫情，如一碗熱豆腐般溫柔撫慰人心。", longDesc: "居住在鎌倉的三姊妹——香田幸、佳乃與千佳，在收到早年離家、多年未見的親生父親的死訊後，動身前往山形縣参加葬禮。在那裡，她們意外遇見了同父異母的13歲國中生妹妹淺野鈴。大姊阿幸看見小鈴在繼母照顧下壓抑而成熟的堅強模樣，彷彿看見了當年受傷的自己，於是在火車站臨別前，溫柔地邀請她搬來鎌倉同住。四姊妹自此在古色古香的祖傳老宅中展開了新生活。隨著四季遞嬗，她們一起摘梅子、釀酒、吃海鮮丼，在日常琐碎的歡笑與摩擦中，慢慢揭開並撫平了上一代留下的情感創傷。導演是枝裕和用極其細膩的手法，展現出沒有血緣與充滿遺憾的家庭如何透過時間重塑羈絆，溫柔地將生命的苦澀化為生活的甘甜。" },
+      { id: 2, title: "白日夢冒險王", year: "2013", genre: "浪漫", rating: 4.7, director: "班·史提勒", country: "美國", duration: "114分鐘", cast: ["班·史提勒", "克莉絲汀·薇格", "西恩·潘"], crew: ["編劇：史蒂夫·康拉德"], platforms: ["Disney+", "Apple TV"], desc: "跳出平凡日常的框架，去看看世界，去見識生活的美好與生存的勇氣。", longDesc: "華特·米堤是一位在《生活》雜誌工作了16年的底片資產經理。他性格內向、生活單調，唯一的娛樂就是不時陷入天馬行空的「放空」幻想中，在夢境裡化身為拯救美女的超級英雄。然而，隨著數位化浪潮襲來，雜誌社面臨停刊轉型的裁員風暴。就在這關鍵時刻，傳奇攝影師尚恩·歐康諾送來的一張被譽為「展現生活精髓」的第25號底片竟然離奇失蹤。為了保住工作，也為了向暗戀的同事雪柔證明自己，華特毅然決然打破墨守成規的人生，收拾行囊踏上了追尋尚恩的真實旅程。從冰島的火山爆發、格陵蘭的直升機一躍，再到喜馬拉雅山脈的荒涼極境，這趟跨越半個地球的瘋狂冒險，讓華特徹底告別了白日夢，在真實的壯麗世界中找回了真正活著的勇氣與自我價值。" },
+      { id: 3, title: "幸福綠皮書", year: "2018", genre: "劇情", rating: 4.8, director: "彼得·法拉利", country: "美國", duration: "130分鐘", cast: ["維果·莫天森", "馬赫夏拉·阿里"], crew: ["編劇：尼克·瓦勒隆加"], platforms: ["Netflix", "CatchPlay+"], desc: "一段跨越階級與膚色偏見的公路友情，在風雪與聖誕夜裡暖進心底。", longDesc: "1962年，美國種族隔離政策依舊根深蒂固。一位風度翩翩、教養極高的頂尖非裔黑人古典鋼琴家唐·雪利，決定前往歧視極為嚴重的南方深南部各州進行巡迴演出。為了確保旅途安全，他僱用了在紐約夜總會圍事、個性粗魯卻極具生存智慧的義裔白人保鑣大嘴東尼擔任司機。這對無論在膚色、階級、文化背景還是性格上都南轅北轍的搭檔，手持當時專為黑人旅行者設計的「綠皮書」指南，一同踏上了漫長的公路旅程。一路上，雪利面臨著無處不在的羞辱與不公，而東尼則在保護他的過程中，漸漸放下了自己原有的刻板偏見。兩人從一開始的互看不順眼、到互相包容學習，雪利幫東尼寫情書給妻子，東尼則用拳頭與真誠守乎雪利的尊嚴。這場交織著歡笑與淚水的旅程，最終在聖誕夜的風雪中，化為一段改寫彼此一生的珍貴摯友關係。" },
+      { id: 4, title: "小森林 冬春篇", year: "2015", genre: "劇情", rating: 4.4, director: "森淳一", country: "日本", duration: "120分鐘", cast: ["橋本愛", "三浦貴大"], crew: ["原作：五十嵐大介"], platforms: ["MyVideo", "Hami Video"], desc: "遠離都市喧囂的自給自足生活，用四季的手作美食治癒迷茫疲憊的心。", longDesc: "平凡的女孩市子曾嘗試前往大都市東京闖蕩，卻在繁華與快節奏的鋼筋水泥森林中迷失了自我，因無法適應而選擇黯然離去。她回到了位於日本東北地區的小村落「小森」——一個沒有商店、出入全靠勞動的僻靜村莊。在這裡，市子開始了春耕秋收、自給自足的原始農耕生活。面對嚴酷的冬雪與隨之而來的春暖，她跟隨大自然的節奏，將勞作收穫的紅豆、白菜、納豆與新鮮野菜，親手製成一道道充滿回憶與溫度的家常料理。每一道菜餚的烹飪過程，都是她與大自然餽贈的深刻對話，也是她對離家出走的母親的思念與理解。小森林以極切靜謐舒緩的鏡頭，記錄下食物的誕生與人心的沉澱，向觀眾展示了在面對人生迷茫時，如何透過腳踏實地的勞動與美食，重新找回站起來的腳步。" },
+      { id: 5, title: "消失的情人節", year: "2020", genre: "浪漫", rating: 4.5, director: "陳玉勳", country: "台灣", duration: "119分鐘", cast: ["劉冠廷", "李霈瑜"], crew: ["監製：葉如芬"], platforms: ["Netflix", "Disney+"], desc: "快女與慢男的奇幻愛情，在時間靜止的台北街頭寫下魔幻相遇。", longDesc: "在郵局櫃台工作的楊曉淇是個凡事搶拍、節奏極快的超級「快女」，連唱歌都會搶拍，母胎單身的她渴望在情人節這天迎來浪漫的初戀。相反地，開公車的阿泰則是個做任何事都慢半拍、反應遲鈍的「慢男」。情人節前夕，楊曉淇好不容易與一位陽光舞蹈教練約好共度佳節，然而當她初七一覺醒來，卻驚恐地發現「情人節平白無故消失了」！全城都沉浸在情人節過後的隔天，而她 kneeling 完全沒有昨天的記憶，甚至皮膚還曬傷了。原來，因為阿泰長年累積的「慢」，讓他在情人節這天獲得了全世界靜止的額外24小時。在這珍貴的一天裡，阿泰載著靜止的曉淇前往海邊，留下了無數珍貴的合影。陳玉勳導演用天馬行空的台式幽默與奇幻視角，講述了一個關於時間、等待與被遺忘的溫暖浪漫故事。" },
+      { id: 6, title: "全面啟動", year: "2010", genre: "科幻", rating: 4.9, director: "克里斯多福·諾蘭", country: "美國", duration: "148分鐘", cast: ["李奧納多·狄卡皮歐", "渡邊謙"], crew: ["配樂：漢斯·季默"], platforms: ["Netflix", "HBO GO"], desc: "夢境重疊的精密世界觀，燒腦的潛意識攻防戰，更是對執念的自我救贖。", longDesc: "唐姆·柯柏是一名頂尖的「盜夢者」，擅長在人們防範最脆弱的深層睡眠夢境中，竊取潛意識裡最具價值的商業機密。這項特異功能使他成為國際間諜界的當紅炸子雞，卻也讓他付出了慘痛代價，成為無法回家的國際通緝犯。為了重回兒女身邊，柯柏接下了日本大亨齊藤拋出的一項近乎不可能的終極任務：這次不是盜取，而是「植入」（Inception）——在競爭對手繼承人的大腦深處植入一個解體家族企業的信念。為此，柯柏招募了築夢師、藥劑師與偽裝師組成頂尖團隊，在三層甚至四層重疊的夢境空間中展開步步驚心的潛意識攻防。然而，柯柏自身靈魂深處對亡妻梅爾的強烈愧疚與執念，化為夢境中最具毀滅性的未知變數。電影以精密的物理邏輯結構與宏大的視覺震撼，探討了現實與虛幻、痛苦與釋懷的哲學命題。" },
+      { id: 7, title: "彗星來的那一夜", year: "2013", genre: "懸疑", rating: 4.5, director: "詹姆士·沃德·布考特", country: "美國", duration: "89分鐘", cast: ["愛蜜莉·鮑德尼"], crew: ["剪輯：藍斯·德瑞森"], platforms: ["Prime Video", "Apple TV"], desc: "極低成本卻結構神妙的平行宇宙懸疑神作，燒腦拷問人性陰暗面。", longDesc: "在一個被預言將有神祕彗星劃過夜空的夜晚，八位關係微妙的多年好友相聚在一棟郊區別墅舉辦聚餐。起初氣氛融洽，但隨著彗星的逼近，屋內突然發生大停電，全區陷入一片漆黑，唯有遠處幾條街外的一棟房子依然亮著燈火。為了尋求幫助，幾位男子結伴前往探查，卻帶回了一個令人毛骨悚然的發現：那棟亮著燈的房子，竟然是一模一樣的別墅，裡面甚至坐著另外八個「自己」。隨著恐懼蔓延，眾人漸漸意識到，彗星引發的量子相干性塌陷，將這個區域分裂成了無數個交互重疊的平行時空。每一次踏出屋子，都會走進一個全新的微調世界。猜忌、恐慌與自私開始在好友間發酵，原本看似穩固的婚姻與友誼在無數個平行自我的對比下土朋瓦解。女主角艾蜜莉在目睹人性的醜陋後，做出了令人不寒而慄的生存抉擇。" },
+      { id: 8, title: "關於我和鬼變成家人的那件事", year: "2023", genre: "動作", rating: 4.7, director: "程偉豪", country: "台灣", duration: "130分鐘", cast: ["許光漢", "林柏宏", "王淨"], crew: ["監製：金百倫"], platforms: ["Netflix"], desc: "鋼鐵直男警察被迫與同志男鬼冥婚，展開荒謬橫飛的緝毒大追兇。", longDesc: "恐同又怕鬼的鋼鐵直男警察吳明翰，在一次驚險的辦案搜證過程中，誤將地上的一封神祕紅包當作證物撿起。沒想到，這封紅包竟是阿嬤為因車禍含冤去世的同志孫子毛毛（毛邦羽）準備的冥婚紅包！在傳統習俗的威脅與接二連三的血光之災下，吳明翰不得不妥協，被迫娶毛毛為「鬼老公」。這對性格天差地遠的「人鬼夫妻」自此展開了被迫同居的荒謬生活。為了讓毛毛安心投胎轉世，明翰答應幫他完成生前未竟的遺願：尋找肇事逃逸的兇手，並陰錯陽差地捲入了一場涉及警界內鬼的龐大販毒集團追查案。在槍林彈雨的飛車追逐與令人捧腹的日常相處中，明翰逐漸放下了對同志的歧視，毛毛也解開了與父親多年的心結。程偉豪導演將冥婚民俗、同性議題與警匪動作完美融合，打造出一部笑中帶淚的現象級國片。" },
+      { id: 9, title: "楚門的世界", year: "1998", genre: "劇情", rating: 4.8, director: "彼得·威爾", country: "美國", duration: "103分鐘", cast: ["金·凱睿", "蘿拉·琳妮"], crew: ["編劇：安點魯·尼可"], platforms: ["HBO GO", "Apple TV"], desc: "如果你的完美生活只是一場全球直播的巨大肥皂劇？撕開虛假去尋找真實！", longDesc: "楚門·伯班克是一位居住在風景如畫的桃源島上的平凡保險經紀人。他有著溫柔的妻子、熱情的朋友與安穩的工作，過著人人羨慕的幸福生活。然而楚門並不知道，他自出生的那一秒起，就是歷史上首個被企業收養的嬰兒。他的整个人生其實是一檔名為《楚門的世界》、24小時不間斷面向全球直播的超級真人實境秀。他所居住的島嶼是個巨大的好萊塢攝影棚，身邊的妻子、母親、摯友全都是拿片酬的專業演員，甚至連天氣都由控制室的導演克里斯托一手掌控。直到三十歲這年，天空中突然掉落的攝影棚探照燈、收音機裡古怪的旁白播報，以及初戀情人試圖揭露真相的舉動，讓楚門開始對這個過於完美的虛假世界產生懷疑。面對身邊所有人的極力隱瞞與阻撓，楚門下定決心克服對水的恐懼，揚帆出海，去尋找真正屬於自己、不受操縱的真實人生。" },
+      { id: 10, title: "蝴蝶效應", year: "2004", genre: "懸疑", rating: 4.6, director: "艾瑞克·布雷斯", country: "美國", duration: "113分鐘", cast: ["艾希頓·庫奇", "艾咪·史瑪特"], crew: ["配樂：麥可·辛曼"], platforms: ["MyVideo", "CatchPlay+"], desc: "一次次回到過去試圖扭轉命運，卻發現最完美的結局需要付出最痛的代價。", longDesc: "大學生伊凡在童年時期曾遭受過多次嚴重的心理創傷，並伴隨著古怪的集體失憶症。在心理醫生的建議下，他從小养成了撰寫日記的習慣。某天，當他翻閱這些陳舊的日記時，驚覺自己竟然可以透過文字作為媒介，將意識傳送回童年特定的失憶時刻，並短暫接管過去的身體。目睹青梅竹馬的愛人凱莉因為童年的陰影而墮落自殺，伊凡決定利用這個能力回到過去，試圖修改當年的錯誤抉擇以拯救凱莉。然而，正如「蝴蝶翅膀的偶爾煽動會引發遠方風暴」一樣，每一次微小的修改，都會引發無法預測的連鎖反應。當他醒來，未來的世界變得面目全非：他有時成了残疾人，有時成了殺人犯，甚至害身邊的朋友陷入更深的絕望。在無數次推倒重來的痛苦循環中，伊凡終於明白，要讓所有心愛的人獲得幸福，唯一的解法竟是抹去自己與他們最初的相遇。" },
+      { id: 11, title: "刺激1995", year: "1994", genre: "劇情", rating: 5.0, director: "法蘭克·戴拉邦", country: "美國", duration: "142分鐘", cast: ["提姆·羅賓斯", "摩根·費里曼"], crew: ["原作：史蒂芬·金"], platforms: ["Netflix", "HBO GO"], desc: "關於希望、時間與救贖的影史不朽神作：懦怯囚禁靈魂，希望讓你自由。", longDesc: "1947年，年輕有為的銀行家安迪因涉嫌謀殺妻子及其情夫，被判處兩個終身監禁，隨後被送往戒備森嚴、充滿暴力與腐敗的鯊堡監獄。在那個磨滅人性的地獄中，安迪結識了擅長走私物資的終身監禁囚犯瑞德。面對典獄長的殘酷剝削與獄卒的暴虐，安迪並未像其他囚犯一樣陷入絕望與麻木。他利用自己的金融專業知識，幫獄警避稅、幫典獄長洗黑錢，以此換取改善監獄圖書館的機會，為囚犯們爭取短暫的尊嚴與聆聽莫札特歌劇的自由片刻。他用長達近20年的寂靜忍耐，在所有人神不知鬼不覺的情況下，用一把小小的地質錘，在海報掩護的牆壁上生生鑿出了一條通往自由的通道。在一個暴雨交加的夜晚，安迪成功越獄，並迎著雷雨在污水管盡頭張開雙臂擁抱自由。這部影史傳奇深刻拷問了體制化對人性的吞噬，並用安迪的傳奇經歷證明了：心中有希望，高牆便無法禁錮靈魂。" },
+      { id: 12, title: "心靈捕手", year: "1997", genre: "劇情", rating: 4.8, director: "葛斯·范桑", country: "美國", duration: "126分鐘", cast: ["麥特·戴蒙", "羅賓·威廉斯"], crew: ["編劇：麥特·戴蒙"], platforms: ["HBO GO", "Apple TV"], desc: "「這不是你的錯。」在真誠的引導下，桀驁不馴的天才少年解開了防衛靈魂的鎖。", longDesc: "年僅20歲的威爾·杭特是個在麻省理工學院擔任清潔工的邊緣少年。然而，他卻擁有著令人驚嘆的數學與記憶天賦，能在幾分鐘內解開世界級數學教授藍波留在走廊黑板上的世紀難題。儘管天賦異稟，但由於童年長期遭受家暴的悲慘陰影，威爾內心極度封閉、暴躁且充滿防衛機制，寧願與死黨們四處打架、酗酒，也不願正視自己的未來。在一次街頭鬥毆面臨起訴時，藍波教授出面保釋了他，條件是威爾禮遇接受數學指導與心理諮商。在連續氣走了數名古板的心理學家後，藍波找來了大學同學——同樣經歷過喪妻之痛、內心帶著創傷的社區大學心理學教授尚恩·麥奎爾。尚恩沒有用高高在上的專業術語解讀威爾，而是用赤裸的真誠、甚至憤怒與威爾平等對話。在數次無言的交鋒中，尚恩用一句直擊心靈的「這不是你的錯」，徹底擊碎了威爾多年的心防，引導高傲的他放下自卑與憤怒，勇敢地去追尋真愛與真正的人生。" },
+      { id: 13, title: "陽光普照", year: "2019", genre: "劇情", rating: 4.9, director: "鍾孟宏", country: "台灣", duration: "156分鐘", cast: ["陳以文", "柯淑勤", "巫建和", "許光漢"], crew: ["音樂：林生祥"], platforms: ["Netflix", "Apple TV"], desc: "刺眼陽光下的巨大陰影，一個平凡家庭在破碎與重壓中尋找微光的悲歌。", longDesc: "平凡的駕訓班教練阿文與琴姐育有兩個兒子。小兒子阿和因與朋友菜頭砍傷人而涉案，被判入少年輔育院；古板的父親阿文對此徹底絕望，將所有父愛與寄託全部轉移到從小優秀、正準備重考醫學院的大兒子阿豪身上。然而，這個看似完美、溫暖如陽光的長子，內心卻承受著整個家庭過於沉重的期盼。阿豪覺得自己被困在永無止境的陽光下，找不到一處可以躲避的陰影，最終在一個平靜的夜晚選擇從高樓躍下，給整個家庭帶來了毀滅性的重擊。隨著阿和出獄試圖重新做人、過去的損友菜頭再度現身威脅恐嚇，這個已經破碎的家庭再次面臨風雨飄搖的危機。在刺眼的陽光與無處不在的社會重壓下，父親阿文做出了令人震驚的極端抉擇來保護兒子。鍾孟宏導演以冷冽卻飽含深情的鏡頭，深刻剖析了台灣家庭父子關係的拉扯，展現出無私卻也沉重得讓人窒息的家族之愛。" },
+      { id: 14, title: "真愛每一天", year: "2013", genre: "浪漫", rating: 4.7, director: "李察·寇蒂斯", country: "英國", duration: "123分鐘", cast: ["多姆納爾·格里森", "瑞秋·麥亞當斯"], crew: ["編劇：李察·寇蒂斯"], platforms: ["Netflix", "Apple TV"], desc: "這不是單純的時空旅行科幻片，而是教你如何體會平凡生活唯一的珍貴與美好。", longDesc: "在21歲生日那天，提姆從父親口中得知了一個驚人的家族秘密：他們家族所有的男性都擁有穿越時空回到過去的能力，只要躲在陰暗的衣櫥裡握緊拳頭、回想特定時刻即可。驚訝之餘，提姆決定利用這個超能力來改善自己糟糕的戀愛運。在倫敦工作期間，他邂逅了美麗動人卻有些缺乏自信的女孩瑪麗，並透過無數次「讀檔重來」的作弊嘗試，完美避開了所有尷尬的初次見面與說錯話的瞬間，成功贏得了瑪麗的芳心並步入婚姻殿堂。然而隨著生活繼續，提姆漸漸發現，時空旅行並不能解決生活中的所有難題，比如親人的離世、新生命的誕生，每一次改寫過去都需要付出無法預料的生命代價。在父親癌症晚期之際，提姆與父親進行了最後的時空交談，領悟到了家族超能力的真正祕訣：不需要再去改寫過去，而是把每一天都當作普通卻唯一的今天，去認真感受其中的愛與不完美，才是活著的真正意義。" },
+      { id: 15, title: "百元之戀", year: "2014", genre: "驚悚", rating: 4.4, director: "武正晴", country: "日本", duration: "113分鐘", cast: ["安藤櫻", "新井浩文"], crew: ["編劇：足立紳"], platforms: ["CatchPlay+", "Hami Video"], desc: "人生痛擊過後，即使注定被生活揍得鼻青臉腫，也要痛快地揮拳反擊一次！", longDesc: "年過三十的廢柴女齋藤一子，長期窩在家中無所事事，每天打電動、自甘墮落，與家人關係極度惡劣。在與離異的妹妹發生一場激烈互毆後，一子憤而離家出走，為了生存，她來到一家深夜的百元便利商店擔任收銀員。在這個宛如社會底層縮影的便利店裡，她遇到了精神崩潰的前店員、猥褻的同事以及古怪的偷竊老太婆，生活充滿了壓抑與不堪。期間，她偶遇了常來買香蕉的落魄中年拳擊手狩野，兩人展開了短暫且荒誕的同居，但最終狩野還是背叛並拋棄了她。在歷經人生的無情痛擊與徹底的自我厭惡後，一子偶然走進了拳擊館。她剪掉亂髮，開始了近乎瘋狂的減脂與出拳訓練。她不求能逆襲成為冠軍，只求能在這個一直把她當作廢物的殘酷世界面前，在擂台上堂堂正正地「痛快揮拳、贏一次」。安藤櫻用近乎神級的演技演繹了底層女性的覺醒與悲壯的抗爭。" },
+      { id: 16, title: "布達佩斯大飯店", year: "2014", genre: "劇情", rating: 4.8, director: "魏斯·安德森", country: "美國", duration: "100分鐘", cast: ["雷夫·范恩斯", "東尼·雷佛羅里"], crew: ["配樂：亞歷山大·戴斯培"], platforms: ["Disney+", "Apple TV"], desc: "強迫症最愛的絕對對稱構圖與馬卡龍粉色系，每一秒都像精美絕倫的復古畫作。", longDesc: "在兩次世界大戰之間，座落於歐洲虛構阿爾卑斯山共和國的「布達佩斯大飯店」享有盛名。傳奇的大堂經理古斯塔夫先生，以其精明能幹、古怪詩意且極切擅長迎合年邁富婆顧客需求的個人魅力，成為飯店的靈魂。某日，他的至交兼情人——高齡84歲的伯爵夫人D老太太離奇暴斃，並在遺囑中將價值連城的文藝復興時期名畫《蘋果少年》贈予古斯塔夫。這引來了伯爵夫人兇殘的兒子迪米崔的瘋狂嫉妒與陷害，古斯塔夫先生因此蒙受謀殺罪名鋃鐺入獄。為了洗清冤屈，古斯塔夫在忠心耿耿的新進門童「新郎官」阿零的協助下，展開了一場驚心動魄、充滿荒誕色彩的越獄與尋畫大冒險。魏斯·安德森導演運用標誌性的極致對稱美學、明快飽滿的馬卡龍色調以及精心設計的章節式結構，在荒誕幽默的喜劇外表下，譜寫了一首對歐洲文藝復興舊時代逝去榮光的浪漫輓歌。" },
+      { id: 17, title: "牯嶺街少年殺人事件", year: "1991", genre: "驚悚", rating: 4.9, director: "楊德昌", country: "台灣", duration: "237分鐘", cast: ["張震", "楊靜怡"], crew: ["編劇：楊德昌"], platforms: ["CatchPlay+", "Apple TV"], desc: "華語影史巔峰之作，時代重壓下破碎少年的青春悲歌與絕望反抗。", longDesc: "1960年代初期的台灣，政治氣氛壓抑窒息，建國中學夜間部學生小四（張震飾）是一個生長在公務員家庭、性格內向且固執的正直少年。當時，面對動盪無根的社會現實，外省第二代青年們紛紛組織幫派以尋求歸屬感與安全感，其中尤以「小公園幫」與「217幫」兩大勢力對峙最為激烈。小四在保健室偶然結識了身世坎坷、在多個幫派老大之間尋求庇護的漂亮女孩小明（楊靜怡飾），並無可自拔地愛上了她。然而，隨著政治高壓對父親精神的徹底摧殘、幫派間血腥殘酷的殘殺火拼爆發，以及看見小明為了在殘酷成人世界生存而不得不妥協的務實態度，小四心中原本堅守的黑白分明世界觀開始徹底崩塌。他試圖成為小明唯一的拯救者，卻發現自己對這個世界無能為力，最終在一種混合著青春狂熱、理想幻滅與極度絕望的衝動下，在牯嶺街的夜色中向小明揮起了利刃。導演楊德昌以四個小時的宏大史詩架構，精準切割出一個時代的切片與集體精神悲劇。" },
+      { id: 18, title: "銀翼殺手2049", year: "2017", genre: "科幻", rating: 4.7, director: "丹尼·維勒納夫", country: "美國", duration: "164分鐘", cast: ["雷恩·葛斯林", "哈里遜·福特"], crew: ["攝影：羅傑·狄金斯"], platforms: ["Netflix", "Apple TV"], desc: "頂級的賽博龐克視覺盛宴，荒涼、宏大、孤寂而詩意的美學極致。", longDesc: "在原作故事發生的30年後，2049年的洛杉磯依舊陰雨綿綿、霓虹閃爍，環境徹底崩壞。新一代複製人K是一名效力於洛杉磯警局的「銀翼殺手」，專門負責追捕並「除役」早年型號的老舊複製人。在一次常規的除役任務中，K意外在荒涼的農場地下挖出了一個深埋多年的驚天秘密——一個複製人生下孩子的骸骨。這個打破了人類與複製品界線的發現，一旦公開將引發人類與複製人間的毀滅性戰爭。K奉命銷毀所有證據，但在追查真相的過程中，他發現種種線索竟與自己腦海中那段虛擬的童年木馬記憶奇蹟吻合，這讓他開始懷疑自己或許就是那個「奇蹟之子」。為了尋求最終答案，K穿越了被輻射廢墟掩埋的拉斯維加斯，找到了隱居30年的前代銀翼殺手瑞克·戴克。電影以宏大孤寂的末日視覺、羅傑·狄金斯獲獎的神級攝影，深刻探討了靈魂、記憶與「何以為人」的哲學思辨。" },
+      { id: 19, title: "花樣年華", year: "2000", genre: "浪漫", rating: 4.6, director: "王家衛", country: "香港", duration: "98分鐘", cast: ["梁朝偉", "張曼玉"], crew: ["美術指導：張叔平"], platforms: ["CatchPlay+", "Hami Video"], desc: "王家衛的光影魔術，極致復古的旗袍與窄巷，東方曖昧美學的巔峰之作。", longDesc: "1962年的香港，報社編輯周慕雲與船務公司秘書蘇麗珍，在同一天搬進了同一棟上海人聚居的公寓，成為了門戶緊鄰的鄰居。兩人的配偶都因為工作關係經常出差，長期的孤獨讓他們在公寓走廊與狹窄的買麵夜巷中頻繁擦身而過。不久後，兩人敏銳地發現了各自配偶身上古怪的領帶與皮包款式，驚覺自己的另一半竟然雙雙背叛了家庭、搞在了一起。懷著受傷與好奇的心情，周慕雲與蘇麗珍開始頻繁秘密私會，試圖通過模擬與角色扮演，來探討配偶們究竟是如何開始這段婚外情的。然而，在無數次壓抑的試探、對對方的安撫以及共同撰寫武俠小說的光影流轉中，一段若有似無、極其克制卻又濃烈至極的曖昧情愫在兩人之間悄然滋生。面對道德的枷鎖與「我們不會和他們一樣」的心理防線，這段感情註定只能成為吳哥窟石洞裡永遠被封存的秘密。全片將東方「發乎情，止乎禮」的幽微美學發揮到了極致。" },
+      { id: 20, title: "樂來越愛你", year: "2016", genre: "浪漫", rating: 4.7, director: "達米恩·查澤雷", country: "美國", duration: "128分鐘", cast: ["雷恩·葛斯林", "開瑪·史東"], crew: ["配樂：賈斯汀·赫維茲"], platforms: ["Netflix", "Disney+"], desc: "高飽和度的色彩、動聽的爵士樂，洛杉磯夜空下那支遺憾卻絕美的夢想雙人舞。", longDesc: "在充滿夢想與殘酷現實的洛杉磯，懷抱著演員夢卻無數次試鏡落選、只能在片場咖啡廳打工的女孩蜜亞，與堅持傳統純粹爵士樂、卻無奈只能在餐廳彈奏通俗聖誕歌維持生計的落魄鋼琴家塞巴斯汀相遇了。兩人在幾次不歡而散的巧合後，漸漸被彼此身上對夢想的瘋狂執著所吸引，在格里菲斯天文台的星空下翩翩起舞，墜入了熱烈的愛河。在相愛過程中，他們互相鼓勵對方堅持理想——蜜亞開始撰寫獨角戲劇本，塞巴斯汀則為了給蜜亞穩定的生活，妥協加入了自己並不喜歡的流行爵士樂團。然而，隨之而來的聚少離多、巡演壓力與現實妥協，讓兩人的感情產生了無法挽回的裂痕。五年後，蜜亞成為了家喻戶曉的巨星，當她與丈夫偶然走進一家名為「Seb's」的爵士俱樂部時，台上の琴師正是實現了開琴行夢想的塞巴斯汀。當音符響起，一段如果當初沒有分手的「虛擬人生」在光影中閃回，道盡了夢想代價與遺憾愛情的絕美滋味。" },
+      { id: 21, title: "神隱少女", year: "2001", genre: "動畫", rating: 5.0, director: "宮崎駿", country: "日本", duration: "125分鐘", cast: ["柊瑠美", "入野自由"], crew: ["音樂：久石讓"], platforms: ["Netflix", "Apple TV"], desc: "手繪動畫美學的極致，一場迷失在神靈世界、洗滌心靈的成長與自我尋回之旅。", longDesc: "年僅十歲的小女孩荻野千尋，個性有些任性與膽小。她隨父母在搬往新家的途中，誤入了一條神秘的隧道，來到了一個空無一人、卻擺滿精緻熱騰騰食物的詭異小鎮。千尋的父母按捺不住貪婪，在未經允許的情況下瘋狂暴食，結果當場受到了詛咒，變成了任人宰割的豬。隨著夜幕降臨，無數形體怪異的神靈鬼怪紛紛現身，驚恐萬狀的千尋在神秘少年白龍的暗中幫助下，勉強進入了由冷酷貪婪的湯婆婆掌管的巨大溫泉湯屋「油屋」工作。為了生存並拯救父母，千尋被迫交出了自己的名字，被改名為「小千」。在油屋高強度的勞動與人情冷暖中，千尋面對散發惡臭的腐爛神、貪婪的無臉男，展現出了無私的善良與無畏的勇氣，漸漸洗去了身上的驕縱。她不僅治癒了他人，也成功想起了白龍真正的名字，完成了一場關於名字、貪婪、迷失與自我救贖的壯麗成長史詩。" },
+      { id: 22, title: "你的名字。", year: "2016", genre: "動畫", rating: 4.8, director: "新海誠", country: "日本", duration: "107分鐘", cast: ["神木隆之介", "上白石萌音"], crew: ["音樂：RADWIMPS"], platforms: ["Netflix", "Disney+"], desc: "超越時空的靈魂互換與災難邂逅，在千年彗星墜落的絕美星空下尋找彼此。", longDesc: "住在深山之中、被古老傳統神社習俗束縛的鄉下女高中生宮水三葉，極度厭倦單調的鄉村生活，渴望下一世能成為東京的帥氣男孩。沒想到某天醒來，她竟然真的與生活在繁華東京都會、半工半讀的男高中生立花瀧意外互換了靈魂。這場毫無規律的靈魂互換頻繁發生，兩人從最初的不知所措與把生活搞得一團糟，到後來學會透過在手機日記本裡留言、制定規矩，漸漸融入了彼此的生活，並在神祕的互換過程中滋生了微妙的情愫。然而，就在兩人約定見面的前夕，靈魂互換突然毫無預警地停止了。瀧憑著記憶中繪製的風景圖，毅然踏上了尋找三葉的旅程，卻震驚地發現，三葉所居住的糸守町早在三年前就已經被分裂的千年彗星碎片徹底摧毀，三葉也早已遇難。為了扭轉這場時空交錯的災難，瀧喝下了口嚼酒，決定再一次跨越三年時空交界，在黃昏的「黃昏之時」與三葉展開一場拯救全村命運、與時間賽跑的絕美邂逅。" },
+      { id: 23, title: "可可夜總會", year: "2017", genre: "動畫", rating: 4.9, director: "李·安克里奇", country: "美國", duration: "105分鐘", cast: ["安東尼·岡薩雷斯"], crew: ["音樂：麥可·吉亞奇諾"], platforms: ["Disney+", "Apple TV"], desc: "用極致繽紛的墨西哥亡靈節世界，譜寫一首關於追夢與「愛是不被遺忘」的終極催淚讚歌。", longDesc: "在墨西哥的一個小村莊裡，小男孩米高自幼懷抱著巨大的音樂夢想，渴望成為像已故歌神德拉古司一樣的傳奇吉他手。然而，由於高祖父當年為了音樂拋家棄子，家族將「音樂」視為世代相傳的惡毒詛咒，嚴厲禁止任何人觸碰。在一年一度盛大的「亡靈節」當晚，米高為了假裝參加音樂比賽，冒險潛入歌神陵墓借用吉他，卻意外觸發了神秘魔法，踏入了色彩斑斕、由骷髏組成的璀璨「亡靈世界」。在這裡，他遇見了自己逝去的先祖們，並得知如果在太陽升起前得不到家人的祝福，他將永遠變成骷髏留在這裡。為了逃避高祖母強加的「不准碰音樂」的祝福，米高結識了無人供奉、即將面臨「終極死亡」（被活人世界徹底遺忘）的落魄樂手埃克托。兩人在亡靈世界展開了一場驚心動魄的解密大冒險，揭開了歌神背後的驚天謊言，也體悟到了家族、記憶與愛的真正真諦：只要照片還在、只要愛你的人還記得，你就永遠不會真正離去。" }
+    ];
+
+    let favorites = JSON.parse(localStorage.getItem('movie_favorites_cinepocket')) || [];
+    let activeGenre = 'all';
+    let searchQuery = '';
+    let sortType = 'default';
+    let showOnlyFavs = false;
+
+    function init() {
+      displayRanking();
+      displayMovies();
+    }
+
+    function displayRanking() {
+      const rankGrid = document.getElementById('rankingGrid');
+      rankGrid.innerHTML = '';
+      const sorted = [...movies].sort((a, b) => b.rating - a.rating).slice(0, 5);
+
+      sorted.forEach((movie, index) => {
+        const item = document.createElement('div');
+        item.className = 'ranking-item';
+        item.onclick = () => openMovieDetail(movie.id);
+        item.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span class="rank-num">#${index + 1}</span>
+              <span style="font-weight: bold; font-size: 0.92rem; color: #FFFFFF;">${movie.title}</span>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--neon-gold);">★${movie.rating.toFixed(1)}</span>
+          </div>
+        `;
+        rankGrid.appendChild(item);
+      });
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+      toggleResetButton();
+      displayMovies();
+    }
+
+    function toggleResetButton() {
+      const resetBtn = document.getElementById('resetSearchBtn');
+      if (searchQuery || activeGenre !== 'all' || showOnlyFavs) {
+        resetBtn.style.display = 'inline-block';
+      } else {
+        resetBtn.style.display = 'none';
+      }
+    }
+
+    function resetToHome() {
+      document.getElementById('searchInput').value = '';
+      searchQuery = '';
+      activeGenre = 'all';
+      showOnlyFavs = false;
+      
+      // 重置獨立我的收藏開關
+      const favBtn = document.getElementById('favOnlyBtn');
+      favBtn.classList.remove('active');
+      favBtn.querySelector('span').innerText = '🤍';
+
+      // 重置電影類型篩選
+      document.querySelectorAll('#genre-tags .tag-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.innerText.includes('所有')) btn.classList.add('active');
+      });
+
+      toggleResetButton();
+      displayMovies();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function searchByPerson(name) {
+      closeModal(); 
+      
+      activeGenre = 'all';
+      showOnlyFavs = false;
+      
+      // 重置開關
+      const favBtn = document.getElementById('favOnlyBtn');
+      favBtn.classList.remove('active');
+      favBtn.querySelector('span').innerText = '🤍';
+
+      document.querySelectorAll('#genre-tags .tag-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.innerText.includes('所有')) btn.classList.add('active');
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.value = name;
+      searchQuery = name.toLowerCase();
+      
+      toggleResetButton();
+      displayMovies();
+      
+      window.scrollTo({ top: searchInput.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function handleSortChange() {
+      sortType = document.getElementById('sortSelect').value;
+      displayMovies();
+    }
+
+    function displayMovies() {
+      const grid = document.getElementById('movieGrid');
+      grid.innerHTML = '';
+
+      let filteredMovies = movies.filter(movie => {
+        // 類型篩選與收藏開關可以並存！
+        const matchGenre = (activeGenre === 'all' || movie.genre === activeGenre);
+        const matchFav = !showOnlyFavs || favorites.includes(movie.id);
+        const matchSearch = !searchQuery || 
+          movie.title.toLowerCase().includes(searchQuery) ||
+          movie.director.toLowerCase().includes(searchQuery) ||
+          movie.country.toLowerCase().includes(searchQuery) ||
+          movie.genre.toLowerCase().includes(searchQuery) ||
+          movie.cast.some(actor => actor.toLowerCase().includes(searchQuery));
+
+        return matchGenre && matchFav && matchSearch;
+      });
+
+      if (sortType === 'rating-desc') {
+        filteredMovies.sort((a, b) => b.rating - a.rating);
+      } else if (sortType === 'year-desc') {
+        filteredMovies.sort((a, b) => parseInt(b.year) - parseInt(a.year));
+      } else if (sortType === 'year-asc') {
+        filteredMovies.sort((a, b) => parseInt(a.year) - parseInt(b.year));
+      }
+
+      if (filteredMovies.length === 0) {
+        grid.innerHTML = `<p style="text-align: center; color: var(--text-muted); margin-top: 40px; width: 100%;">找不到符合條件的電影喔！ 📽️</p>`;
+        return;
+      }
+
+      filteredMovies.forEach(movie => {
+        const isFav = favorites.includes(movie.id);
+        const card = document.createElement('div');
+        card.className = 'movie-row-card';
+        card.onclick = () => openMovieDetail(movie.id);
+
+        const starCount = Math.round(movie.rating);
+        const starsHtml = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+
+        card.innerHTML = `
+          <div class="card-main-content">
+            <button class="card-fav-btn" onclick="toggleFavorite(${movie.id}, event)">
+              ${isFav ? '❤️' : '🤍'}
+            </button>
+            <div class="card-left-info">
+              <div class="movie-title-row">
+                <span class="movie-title">${movie.title}</span>
+                <span class="movie-meta">(${movie.year} · ${movie.country})</span>
+              </div>
+              <div class="movie-desc">${movie.desc}</div>
+            </div>
+            <div class="card-right-tags">
+              <span class="stars">${starsHtml} ${movie.rating.toFixed(1)}</span>
+              <span class="badge-genre">${movie.genre}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      const index = favorites.indexOf(id);
+      if (index === -1) {
+        favorites.push(id);
+      } else {
+        favorites.splice(index, 1);
+      }
+      localStorage.setItem('movie_favorites_cinepocket', JSON.stringify(favorites));
+      displayMovies();
+      toggleResetButton();
+
+      const modal = document.getElementById('detail-modal');
+      if (modal.style.display === 'block') {
+        const modalFavBtn = document.getElementById('modalFavBtn');
+        if (modalFavBtn) {
+          modalFavBtn.innerHTML = favorites.includes(id) ? '❤️' : '🤍';
+        }
+      }
+    }
+
+    // 獨立的收藏開關狀態控制
+    function toggleFavFilter() {
+      showOnlyFavs = !showOnlyFavs;
+      const favBtn = document.getElementById('favOnlyBtn');
+      const iconSpan = favBtn.querySelector('span');
+
+      if (showOnlyFavs) {
+        favBtn.classList.add('active');
+        iconSpan.innerText = '❤️';
+      } else {
+        favBtn.classList.remove('active');
+        iconSpan.innerText = '🤍';
+      }
+
+      toggleResetButton();
+      displayMovies();
+    }
+
+    function filterByGenre(genre) {
+      activeGenre = genre;
+      document.querySelectorAll('#genre-tags .tag-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.innerText.includes(genre) || (genre === 'all' && btn.innerText.includes('所有'))) {
+          btn.classList.add('active');
+        }
+      });
+      toggleResetButton();
+      displayMovies();
+    }
+
+    function startLuckyDraw() {
+      const drawModal = document.getElementById('drawModal');
+      const slotStrip = document.getElementById('slotStrip');
+      const candidates = [...movies].sort(() => 0.5 - Math.random());
+      const luckyIndex = Math.floor(Math.random() * movies.length);
+      const luckyMovie = movies[luckyIndex];
+
+      let stripHtml = '';
+      for (let i = 0; i < 25; i++) {
+        const itemMovie = candidates[i % candidates.length];
+        stripHtml += `<div class="slot-item">${itemMovie.title}</div>`;
+      }
+      stripHtml += `<div class="slot-item" style="color: var(--neon-blue); font-size: 1.3rem;">✨ ${luckyMovie.title} ✨</div>`;
+      slotStrip.innerHTML = stripHtml;
+
+      drawModal.style.display = 'flex';
+      slotStrip.style.transition = 'none';
+      slotStrip.style.top = '0px';
+
+      setTimeout(() => {
+        slotStrip.style.transition = 'top 3s cubic-bezier(0.15, 0.85, 0.35, 1)';
+        slotStrip.style.top = `${-80 * 25}px`;
+      }, 50);
+
+      setTimeout(() => {
+        drawModal.style.display = 'none';
+        openMovieDetail(luckyMovie.id);
+      }, 3400);
+    }
+
+    function openMovieDetail(id) {
+      const movie = movies.find(m => m.id === id);
+      const modal = document.getElementById('detail-modal');
+      const modalBody = document.getElementById('modal-body');
+
+      const isFav = favorites.includes(movie.id);
+      const starCount = Math.round(movie.rating);
+      const starsHtml = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+      
+      const directorLink = `<a class="person-link" onclick="searchByPerson('${movie.director}')">${movie.director}</a>`;
+      const castHtml = movie.cast.map(c => `• <a class="person-link" onclick="searchByPerson('${c}')">${c}</a>`).join('<br>');
+      
+      const crewHtml = movie.crew.map(cr => `• ${cr}`).join('<br>');
+      const platformHtml = movie.platforms.map(p => `<span class="platform-badge">${p}</span>`).join('');
+
+      modalBody.innerHTML = `
+        <div class="modal-inner-padding">
+          <div class="modal-header">
+            <h2>
+              ${movie.title} (${movie.year})
+              <button id="modalFavBtn" class="modal-fav-btn" onclick="toggleFavorite(${movie.id}, event)">
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+            </h2>
+          </div>
+
+          <div class="modal-meta-grid">
+            <div class="modal-meta-item"><span>導演：</span>${directorLink}</div>
+            <div class="modal-meta-item"><span>片長：</span>${movie.duration}</div>
+            <div class="modal-meta-item"><span>國家：</span>${movie.country}</div>
+            <div class="modal-meta-item"><span>評分：</span><span class="stars">${starsHtml} ${movie.rating.toFixed(1)}</span></div>
+          </div>
+
+          <div class="modal-section">
+            <h4>劇情大綱</h4>
+            <p>${movie.longDesc}</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;" class="modal-section">
+            <div>
+              <h4>主要演員</h4>
+              <p>${castHtml}</p>
+            </div>
+            <div>
+              <h4>工作人員</h4>
+              <p>${crewHtml}</p>
+            </div>
+          </div>
+
+          <div class="utility-box">
+            <div style="margin-bottom: 0px;">
+              <strong style="color: #FFF; font-size: 0.9rem;">哪裡可以看：</strong><br>
+              ${platformHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.style.display = 'block';
+      document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').style.display = 'none';
+      document.body.style.overflow = 'auto'; 
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('detail-modal');
+      if (event.target === modal) closeModal();
+    };
+
+    init();
+  </script>
+</body>
+</html>
